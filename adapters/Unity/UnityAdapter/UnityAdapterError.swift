@@ -32,8 +32,9 @@ public final class UnityAdapterError: Error, CustomNSError {
     /// Maps to legacy `GADMAdapterUnityErrorShowAdNotReady` (105).
     case adNotReadyForPresentation = 105
 
-    /// Unity Ads SDK returned an initialization error.
-    /// Maps to legacy `GADMAdapterUnityErrorAdInitializationFailure` (110).
+    /// Deprecated: no longer reported. Initialization failures surface the Unity Ads SDK's
+    /// error code in `sdkErrorDomain`. Maps to legacy
+    /// `GADMAdapterUnityErrorAdInitializationFailure` (110).
     case adInitializationFailure = 110
 
     /// The bidding signal collection request failed because the format is not supported.

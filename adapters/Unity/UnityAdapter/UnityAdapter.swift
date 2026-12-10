@@ -50,9 +50,8 @@ final class UnityAdapter: NSObject, RTBAdapter {
       client.initialize(configuration: initConfig) { error in
         if let error {
           Util.log("setUp: UnityAds init failed — \(error.localizedDescription)")
-          completionHandler(
-            UnityAdapterError(
-              errorCode: .adInitializationFailure, description: error.localizedDescription))
+          // Report the Unity Ads SDK's own error code in the SDK error domain.
+          completionHandler(error)
         } else {
           Util.log("setUp: UnityAds init succeeded")
           completionHandler(nil)

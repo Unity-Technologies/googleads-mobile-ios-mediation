@@ -146,8 +146,8 @@ final class UnityAdapterInitTests {
     await confirmation("wait for the adapter set up") { setUpCompletion in
       UnityAdapter.setUp(with: serverConfiguration) { error in
         let nsError = error as NSError?
-        #expect(nsError?.domain == UnityAdapterError.errorDomain)
-        #expect(nsError?.code == UnityAdapterError.ErrorCode.adInitializationFailure.rawValue)
+        #expect(nsError?.domain == UnityAdapterError.sdkErrorDomain)
+        #expect(nsError?.code == 52000)
         setUpCompletion()
       }
     }

@@ -66,7 +66,7 @@ final class FakeUnityAdsClient: NSObject, UnityAdsClient, @unchecked Sendable {
     if shouldInitializeSucceed {
       completion(nil)
     } else {
-      completion(NSError(domain: "com.test.domain", code: 12345))
+      completion(NSError(domain: UnityAdapterError.sdkErrorDomain, code: 52000))
     }
   }
 
@@ -94,7 +94,7 @@ final class FakeUnityAdsClient: NSObject, UnityAdsClient, @unchecked Sendable {
     bannerLoadConfiguration = configuration
     bannerDelegate = configuration.delegate
     if !shouldLoadSucceed {
-      completionHandler(nil, NSError(domain: "com.test.domain", code: 12345))
+      completionHandler(nil, NSError(domain: UnityAdapterError.sdkErrorDomain, code: 52000))
       return
     }
     completionHandler(fakeBannerAd, nil)
@@ -106,7 +106,7 @@ final class FakeUnityAdsClient: NSObject, UnityAdsClient, @unchecked Sendable {
   ) {
     interstitialLoadConfiguration = configuration
     if !shouldLoadSucceed {
-      completionHandler(nil, NSError(domain: "com.test.domain", code: 12345))
+      completionHandler(nil, NSError(domain: UnityAdapterError.sdkErrorDomain, code: 52000))
       return
     }
     completionHandler(fakeInterstitialAd, nil)
@@ -139,7 +139,7 @@ final class FakeUnityAdsClient: NSObject, UnityAdsClient, @unchecked Sendable {
   ) {
     rewardedLoadConfiguration = configuration
     if !shouldLoadSucceed {
-      completionHandler(nil, NSError(domain: "com.test.domain", code: 12345))
+      completionHandler(nil, NSError(domain: UnityAdapterError.sdkErrorDomain, code: 52000))
       return
     }
     completionHandler(fakeRewardedAd, nil)
