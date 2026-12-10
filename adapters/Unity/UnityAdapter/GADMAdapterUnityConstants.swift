@@ -1,4 +1,4 @@
-// Copyright 2021 Google LLC.
+// Copyright 2025 Google LLC.
 //
 // Licensed under the Apache License, Version 2.0 (the "License");
 // you may not use this file except in compliance with the License.
@@ -12,9 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#import <Foundation/Foundation.h>
-#import <GoogleMobileAds/GoogleMobileAds.h>
+import Foundation
 
-@interface NSError (Unity)
-+ (nonnull NSError *)noValidGameId;
-@end
+/// Constants used by the Unity Ads adapter.
+enum GADMAdapterUnityConstants {
+  /// Unity Ads AdMob adapter version.
+  static let adapterVersion = "4.22.0.0"
+
+  /// Unity Ads ad technology provider ID from
+  /// https://storage.googleapis.com/tcfac/additional-consent-providers.csv
+  static let adTechnologyProviderID = 3234
+}

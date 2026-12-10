@@ -2,6 +2,7 @@
 
 #### Next Version
 - Maps `ageRestrictedTreatment` to Unity Ads SDK privacy settings.
+- Rewrote the adapter in Swift on top of the new Unity Ads public API (`UADSInterstitialAd`, `UADSRewardedAd`, `UADSBannerAd`). The legacy Unity Ads delegates and `UADSMetaData` are no longer used.
 - Updated the adapter to report the Unity Ads SDK's initialization error code
   in the "com.google.mediation.unitySDK" error domain when the Unity Ads SDK
   fails to initialize instead of reporting the adapter-defined error code 110
