@@ -16,8 +16,6 @@
 
 #import <IASDKCore/IASDKCore.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterFyberConstants.h"
 #import "GADMAdapterFyberUtils.h"
 
@@ -50,24 +48,7 @@
 
 - (void)loadNativeAdWithCompletionHandler:
     (nonnull GADMediationNativeLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationNativeLoadCompletionHandler originalAdLoadHandler = [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler =
-      ^id<GADMediationNativeAdEventDelegate>(id<GADMediationNativeAd> nativeAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationNativeAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(nativeAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberNativeAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -86,7 +67,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
 
@@ -124,17 +105,37 @@
                      }
 
                      if (!error) {
+                       GADMediationNativeLoadCompletionHandler completionHandler =
+                           [strongSelf takeLoadCompletionHandler];
+                       if (!completionHandler) {
+                         return;
+                       }
                        strongSelf->_nativeAdAssets = nativeAdAssets;
-                       strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+                       strongSelf->_delegate = completionHandler(strongSelf, nil);
                      } else {
                        if (error) {
                          GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                                              error.localizedDescription);
-                         strongSelf->_loadCompletionHandler(nil, error);
+                         [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
                          return;
                        }
                      }
                    }];
+}
+
+- (nullable GADMediationNativeLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationNativeLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationNativeLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
 }
 
 #pragma mark - GADMediationNativeAd
@@ -296,7 +297,7 @@
 }
 
 - (void)iaNativeAdWillDismissFullscreen:(IANativeAdSpot *)adSpot {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)iaNativeAdDidDismissFullscreen:(IANativeAdSpot *)adSpot {

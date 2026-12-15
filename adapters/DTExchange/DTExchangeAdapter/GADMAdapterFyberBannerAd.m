@@ -16,8 +16,6 @@
 
 #import <IASDKCore/IASDKCore.h>
 
-#import <stdatomic.h>
-
 #import "GADMAdapterFyberConstants.h"
 #import "GADMAdapterFyberUtils.h"
 
@@ -55,24 +53,7 @@
 
 - (void)loadBannerAdWithCompletionHandler:
     (nonnull GADMediationBannerLoadCompletionHandler)completionHandler {
-  __block atomic_flag adLoadHandlerCalled = ATOMIC_FLAG_INIT;
-  __block GADMediationBannerLoadCompletionHandler originalAdLoadHandler = [completionHandler copy];
-
-  // Ensure the original completion handler is only called once, and is deallocated once called.
-  _loadCompletionHandler =
-      ^id<GADMediationBannerAdEventDelegate>(id<GADMediationBannerAd> bannerAd, NSError *error) {
-    if (atomic_flag_test_and_set(&adLoadHandlerCalled)) {
-      return nil;
-    }
-
-    id<GADMediationBannerAdEventDelegate> delegate = nil;
-    if (originalAdLoadHandler) {
-      delegate = originalAdLoadHandler(bannerAd, error);
-    }
-
-    originalAdLoadHandler = nil;
-    return delegate;
-  };
+  _loadCompletionHandler = completionHandler;
 
   GADMAdapterFyberBannerAd *__weak weakSelf = self;
   GADMAdapterFyberInitializeWithAppId(
@@ -91,7 +72,7 @@
         if (error) {
           GADMAdapterFyberLog("Failed to initialize DT Exchange SDK: %@",
                               error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
 
@@ -125,7 +106,7 @@
       NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
           GADMAdapterFyberErrorInvalidServerParameters, @"Missing or Invalid Spot ID.");
       GADMAdapterFyberLog(@"%@", error.localizedDescription);
-      _loadCompletionHandler(nil, error);
+      [self callLoadCompletionHandlerIfNeededWithError:error];
       return;
     }
 
@@ -158,7 +139,7 @@
 
       if (error) {
         GADMAdapterFyberLog(@"Failed to load banner ad: %@", error.localizedDescription);
-        strongSelf->_loadCompletionHandler(nil, error);
+        [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
         return;
       }
 
@@ -179,12 +160,18 @@
           NSError *error = GADMAdapterFyberErrorWithCodeAndDescription(
               GADMAdapterFyberErrorBannerSizeMismatch, errorMessage);
           GADMAdapterFyberLog(@"%@", error.localizedDescription);
-          strongSelf->_loadCompletionHandler(nil, error);
+          [strongSelf callLoadCompletionHandlerIfNeededWithError:error];
           return;
         }
       }
 
-      strongSelf->_delegate = strongSelf->_loadCompletionHandler(strongSelf, nil);
+      GADMediationBannerLoadCompletionHandler completionHandler =
+          [strongSelf takeLoadCompletionHandler];
+      if (!completionHandler) {
+        return;
+      }
+
+      strongSelf->_delegate = completionHandler(strongSelf, nil);
       UIView *view = strongSelf->_viewUnitController.adView;
       if (view.superview) {
         view.translatesAutoresizingMaskIntoConstraints = NO;
@@ -235,6 +222,21 @@
   }
 }
 
+- (nullable GADMediationBannerLoadCompletionHandler)takeLoadCompletionHandler {
+  @synchronized(self) {
+    GADMediationBannerLoadCompletionHandler completionHandler = _loadCompletionHandler;
+    _loadCompletionHandler = nil;
+    return completionHandler;
+  }
+}
+
+- (void)callLoadCompletionHandlerIfNeededWithError:(nullable NSError *)error {
+  GADMediationBannerLoadCompletionHandler completionHandler = [self takeLoadCompletionHandler];
+  if (completionHandler) {
+    completionHandler(nil, error);
+  }
+}
+
 #pragma mark - GADMediationBannerAd
 
 - (UIView *)view {
@@ -261,7 +263,7 @@
 }
 
 - (void)IAUnitControllerWillDismissFullscreen:(nullable IAUnitController *)unitController {
-  [_delegate willDismissFullScreenView];
+  // Google Mobile Ads SDK doesn't have a matching event.
 }
 
 - (void)IAUnitControllerDidDismissFullscreen:(nullable IAUnitController *)unitController {

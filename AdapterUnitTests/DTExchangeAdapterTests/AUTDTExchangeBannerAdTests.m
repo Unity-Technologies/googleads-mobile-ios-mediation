@@ -281,4 +281,101 @@ static CGFloat const kDTExchangeTestViewHeight = 1;
   XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
 }
 
+- (void)testBannerRepeatedLoadCallbackPreservesEventDelegate {
+  __block IAAdSpotAdResponseBlock capturedCompletionHandler = nil;
+  OCMStub([_IASDKCoreMock initWithAppID:kDTExchangeAppID
+                        completionBlock:OCMOCK_ANY
+                        completionQueue:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(BOOL success, NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:3];
+        completionHandler(YES, nil);
+      });
+  OCMExpect([_IAAdRequestBuilderMock setSpotID:kDTExchangeSpotID]);
+  OCMStub([_IAAdSpotMock fetchAdWithCompletion:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    __unsafe_unretained IAAdSpotAdResponseBlock completionHandler;
+    [invocation getArgument:&completionHandler atIndex:2];
+    capturedCompletionHandler = [completionHandler copy];
+    completionHandler(nil, nil, nil);
+  });
+
+  GADMAdapterFyberExtras *extras = [[GADMAdapterFyberExtras alloc] init];
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{
+    GADMAdapterFyberApplicationID : kDTExchangeAppID,
+    GADMAdapterFyberSpotID : kDTExchangeSpotID
+  };
+  AUTKMediationBannerAdConfiguration *configuration =
+      [[AUTKMediationBannerAdConfiguration alloc] init];
+  configuration.adSize =
+      GADAdSizeFromCGSize(CGSizeMake(kDTExchangeTestViewWidth, kDTExchangeTestViewHeight));
+  configuration.credentials = credentials;
+  configuration.extras = extras;
+  configuration.topViewController = [[UIViewController alloc] init];
+  AUTKMediationBannerAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadBannerAd(_adapter, configuration);
+  XCTAssertNotNil(capturedCompletionHandler);
+
+  // Simulate a duplicate load-success callback from the DT Exchange SDK.
+  capturedCompletionHandler(nil, nil, nil);
+  XCTestExpectation *drainMainQueue =
+      [self expectationWithDescription:@"Drain main queue after duplicate load callback"];
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [drainMainQueue fulfill];
+  });
+  [self waitForExpectations:@[ drainMainQueue ] timeout:1.0];
+
+  id<IAUnitDelegate> delegate = (id<IAUnitDelegate>)eventDelegate.bannerAd;
+  [delegate IAAdWillLogImpression:_IAViewUnitControllerMock];
+  [delegate IAAdDidReceiveClick:_IAViewUnitControllerMock];
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
+- (void)testBannerRepeatedLoadCallbackDoesNotAddDuplicateConstraints {
+  UIView *superview = [[UIView alloc] init];
+  [superview addSubview:[_IAViewUnitControllerMock adView]];
+  __block IAAdSpotAdResponseBlock capturedCompletionHandler = nil;
+  OCMStub([_IASDKCoreMock initWithAppID:kDTExchangeAppID
+                        completionBlock:OCMOCK_ANY
+                        completionQueue:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(BOOL success, NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:3];
+        completionHandler(YES, nil);
+      });
+  OCMExpect([_IAAdRequestBuilderMock setSpotID:kDTExchangeSpotID]);
+  OCMStub([_IAAdSpotMock fetchAdWithCompletion:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    __unsafe_unretained IAAdSpotAdResponseBlock completionHandler;
+    [invocation getArgument:&completionHandler atIndex:2];
+    capturedCompletionHandler = [completionHandler copy];
+    completionHandler(nil, nil, nil);
+  });
+  GADMAdapterFyberExtras *extras = [[GADMAdapterFyberExtras alloc] init];
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{
+    GADMAdapterFyberApplicationID : kDTExchangeAppID,
+    GADMAdapterFyberSpotID : kDTExchangeSpotID
+  };
+  AUTKMediationBannerAdConfiguration *configuration =
+      [[AUTKMediationBannerAdConfiguration alloc] init];
+  configuration.adSize =
+      GADAdSizeFromCGSize(CGSizeMake(kDTExchangeTestViewWidth, kDTExchangeTestViewHeight));
+  configuration.credentials = credentials;
+  configuration.extras = extras;
+  configuration.topViewController = [[UIViewController alloc] init];
+  AUTKWaitAndAssertLoadBannerAd(_adapter, configuration);
+  XCTestExpectation *drainMainQueue =
+      [self expectationWithDescription:@"Drain main queue after duplicate load callback"];
+
+  capturedCompletionHandler(nil, nil, nil);
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [drainMainQueue fulfill];
+  });
+  [self waitForExpectations:@[ drainMainQueue ] timeout:1.0];
+
+  XCTAssertNotNil(capturedCompletionHandler);
+  XCTAssertEqual(superview.constraints.count, 4);
+}
+
 @end

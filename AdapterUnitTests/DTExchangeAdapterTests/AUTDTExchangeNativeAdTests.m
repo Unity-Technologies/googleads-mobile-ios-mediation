@@ -445,11 +445,6 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
   [nativeAdDelegate iaNativeAdWillPresentFullscreen:_IANativeAdSpotMock];
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 
-  // Fullscreen will dismiss
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 0);
-  [nativeAdDelegate iaNativeAdWillDismissFullscreen:_IANativeAdSpotMock];
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-
   // Fullscreen did dismiss
   XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 0);
   [nativeAdDelegate iaNativeAdDidDismissFullscreen:_IANativeAdSpotMock];
@@ -464,6 +459,93 @@ static NSString *const kDTExchangeWatermark = @"test_watermark";
   UIViewController *parentVC =
       [nativeAdDelegate iaParentViewControllerForAdSpot:_IANativeAdSpotMock];
   XCTAssertNotNil(parentVC);
+}
+
+- (void)testNativeAdRepeatedLoadCallbackPreservesEventDelegate {
+  NSData *watermarkData = [kDTExchangeWatermark dataUsingEncoding:NSUTF8StringEncoding];
+  __block void (^capturedCompletionHandler)(IANativeAdAssets *_Nullable nativeAdAssets,
+                                            NSError *_Nullable error) = nil;
+
+  OCMStub([_IASDKCoreMock initWithAppID:kDTExchangeAppID
+                        completionBlock:OCMOCK_ANY
+                        completionQueue:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(BOOL success, NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:3];
+        completionHandler(YES, nil);
+      });
+  OCMExpect([_IANativeAdSpotBuilderMock setUserInfo:@{@"DTSpotID" : kDTExchangeSpotID}]);
+  OCMStub([_IANativeAdSpotMock loadAdWithMarkup:kDTExchangeBidResponse
+                              withWatermarkData:watermarkData
+                                 withCompletion:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(IANativeAdAssets *_Nullable nativeAdAssets,
+                                                      NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:4];
+        capturedCompletionHandler = [completionHandler copy];
+        completionHandler(self->_nativeAdAssetsMock, nil);
+      });
+
+  AUTKMediationNativeAdConfiguration *configuration =
+      [self createAdConfigurationWithAppId:kDTExchangeAppID
+                                    spotId:kDTExchangeSpotID
+                               bidResponse:kDTExchangeBidResponse
+                                 watermark:watermarkData];
+  AUTKMediationNativeAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadNativeAd(_adapter, configuration);
+  XCTAssertNotNil(capturedCompletionHandler);
+
+  // Simulate a duplicate load-success callback from the DT Exchange SDK.
+  capturedCompletionHandler(_nativeAdAssetsMock, nil);
+
+  id<IANativeAdDelegate> nativeAdDelegate = (id<IANativeAdDelegate>)eventDelegate.nativeAd;
+  [nativeAdDelegate iaNativeAdWillLogImpression:_IANativeAdSpotMock];
+  [nativeAdDelegate iaNativeAdDidReceiveClick:_IANativeAdSpotMock origin:@"test_origin"];
+  XCTAssertEqual(eventDelegate.reportImpressionInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.reportClickInvokeCount, 1);
+}
+
+- (void)testNativeAdRepeatedLoadCallbackPreservesOriginalAssets {
+  NSData *watermarkData = [kDTExchangeWatermark dataUsingEncoding:NSUTF8StringEncoding];
+  __block void (^capturedCompletionHandler)(IANativeAdAssets *_Nullable nativeAdAssets,
+                                            NSError *_Nullable error) = nil;
+  OCMStub([_nativeAdAssetsMock adTitle]).andReturn(@"Original Headline");
+  id secondNativeAdAssetsMock = OCMClassMock([IANativeAdAssets class]);
+  [self addTeardownBlock:^{
+    [secondNativeAdAssetsMock stopMocking];
+  }];
+  OCMStub([secondNativeAdAssetsMock adTitle]).andReturn(@"Duplicate Headline");
+  OCMStub([_IASDKCoreMock initWithAppID:kDTExchangeAppID
+                        completionBlock:OCMOCK_ANY
+                        completionQueue:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(BOOL success, NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:3];
+        completionHandler(YES, nil);
+      });
+  OCMExpect([_IANativeAdSpotBuilderMock setUserInfo:@{@"DTSpotID" : kDTExchangeSpotID}]);
+  OCMStub([_IANativeAdSpotMock loadAdWithMarkup:kDTExchangeBidResponse
+                              withWatermarkData:watermarkData
+                                 withCompletion:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(IANativeAdAssets *_Nullable nativeAdAssets,
+                                                      NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:4];
+        capturedCompletionHandler = [completionHandler copy];
+        completionHandler(self->_nativeAdAssetsMock, nil);
+      });
+  AUTKMediationNativeAdConfiguration *configuration =
+      [self createAdConfigurationWithAppId:kDTExchangeAppID
+                                    spotId:kDTExchangeSpotID
+                               bidResponse:kDTExchangeBidResponse
+                                 watermark:watermarkData];
+  AUTKMediationNativeAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadNativeAd(_adapter, configuration);
+
+  capturedCompletionHandler(secondNativeAdAssetsMock, nil);
+
+  XCTAssertNotNil(capturedCompletionHandler);
+  XCTAssertEqualObjects(eventDelegate.nativeAd.headline, @"Original Headline");
 }
 
 @end

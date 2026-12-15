@@ -1,6 +1,7 @@
 ## Unity Ads iOS Mediation Adapter Changelog
 
 #### Next Version
+- Removed calls to the deprecated `willDismissFullScreenView` mediation ad event delegate callback.
 - Maps `ageRestrictedTreatment` to Unity Ads SDK privacy settings.
 - Rewrote the adapter in Swift on top of the new Unity Ads public API (`UADSInterstitialAd`, `UADSRewardedAd`, `UADSBannerAd`). The legacy Unity Ads delegates and `UADSMetaData` are no longer used.
 - Updated the adapter to report the Unity Ads SDK's initialization error code
@@ -9,6 +10,9 @@
   in the adapter-defined error domain "com.google.mediation.unity".
 - Deprecated `GADMAdapterUnityErrorAdInitializationFailure`. It will be removed
   in a future adapter release.
+- Fixed an issue where repeated ad load callbacks from the Unity Ads SDK could
+  invoke the load completion handler more than once or overwrite the ad event
+  delegate.
 
 #### [Version 4.22.0.0](https://dl.google.com/googleadmobadssdk/mediation/ios/unity/UnityAdapter-4.22.0.0.zip)
 - Verified compatibility with Unity Ads SDK 4.22.0.

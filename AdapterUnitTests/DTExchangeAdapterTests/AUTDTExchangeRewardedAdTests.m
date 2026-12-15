@@ -387,15 +387,6 @@ static NSString *const kDTExchangeSpotID = @"67890";
   XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
 }
 
-- (void)testWillDismiss {
-  AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
-
-  id<IAUnitDelegate> unitDelegate = (id<IAUnitDelegate>)eventDelegate.rewardedAd;
-  [unitDelegate IAUnitControllerWillDismissFullscreen:nil];
-
-  XCTAssertEqual(eventDelegate.willDismissFullScreenViewInvokeCount, 1);
-}
-
 - (void)testDidDismiss {
   AUTKMediationRewardedAdEventDelegate *eventDelegate = [self loadAd];
 
@@ -433,6 +424,52 @@ static NSString *const kDTExchangeSpotID = @"67890";
   [contentDelegate IAVideoContentController:nil videoProgressUpdatedWithCurrentTime:0 totalTime:0];
 
   XCTAssertEqual(eventDelegate.didStartVideoInvokeCount, 1);
+}
+
+- (void)testRewardedRepeatedLoadCallbackPreservesEventDelegate {
+  __block IAAdSpotAdResponseBlock capturedCompletionHandler = nil;
+  OCMStub([_IASDKCoreMock initWithAppID:kDTExchangeAppID
+                        completionBlock:OCMOCK_ANY
+                        completionQueue:OCMOCK_ANY])
+      .andDo(^(NSInvocation *invocation) {
+        __unsafe_unretained void (^completionHandler)(BOOL success, NSError *_Nullable error);
+        [invocation getArgument:&completionHandler atIndex:3];
+        completionHandler(YES, nil);
+      });
+  OCMExpect([_IAAdRequestBuilderMock setSpotID:kDTExchangeSpotID]);
+  OCMStub([_IAAdSpotMock fetchAdWithCompletion:OCMOCK_ANY]).andDo(^(NSInvocation *invocation) {
+    __unsafe_unretained IAAdSpotAdResponseBlock completionHandler;
+    [invocation getArgument:&completionHandler atIndex:2];
+    capturedCompletionHandler = [completionHandler copy];
+    completionHandler(nil, nil, nil);
+  });
+
+  GADMAdapterFyberExtras *extras = [[GADMAdapterFyberExtras alloc] init];
+  AUTKMediationCredentials *credentials = [[AUTKMediationCredentials alloc] init];
+  credentials.settings = @{
+    GADMAdapterFyberApplicationID : kDTExchangeAppID,
+    GADMAdapterFyberSpotID : kDTExchangeSpotID
+  };
+  AUTKMediationRewardedAdConfiguration *configuration =
+      [[AUTKMediationRewardedAdConfiguration alloc] init];
+  configuration.credentials = credentials;
+  configuration.extras = extras;
+  configuration.topViewController = [[UIViewController alloc] init];
+  AUTKMediationRewardedAdEventDelegate *eventDelegate =
+      AUTKWaitAndAssertLoadRewardedAd(_adapter, configuration);
+  XCTAssertNotNil(capturedCompletionHandler);
+
+  // Simulate a duplicate load-success callback from the DT Exchange SDK.
+  capturedCompletionHandler(nil, nil, nil);
+
+  id<IAUnitDelegate> unitDelegate = (id<IAUnitDelegate>)eventDelegate.rewardedAd;
+  [unitDelegate IAUnitControllerWillPresentFullscreen:nil];
+  [unitDelegate IAAdDidReward:nil];
+  [unitDelegate IAUnitControllerDidDismissFullscreen:nil];
+  XCTAssertEqual(eventDelegate.willPresentFullScreenViewInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didEndVideoInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didRewardUserInvokeCount, 1);
+  XCTAssertEqual(eventDelegate.didDismissFullScreenViewInvokeCount, 1);
 }
 
 @end
