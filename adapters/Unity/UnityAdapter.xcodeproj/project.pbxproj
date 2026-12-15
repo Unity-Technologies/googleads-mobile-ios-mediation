@@ -40,6 +40,7 @@
 		7FF2754A2FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275442FBF68E6003CEE12 /* RewardedAdLoader.swift */; };
 		7FF2754B2FBF68E6003CEE12 /* Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275482FBF68E6003CEE12 /* Util.swift */; };
 		5FDD95E0F6B58CB79694E50D /* GADMAdapterUnityConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899D419042C81F2C4AA69939 /* GADMAdapterUnityConstants.swift */; };
+		A1B2C3D4E5F60718293A4B61 /* GADMAdapterUnity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* GADMAdapterUnity.swift */; };
 		7FF2754C2FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275422FBF68E6003CEE12 /* BannerAdLoader.swift */; };
 		7FF2754D2FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275432FBF68E6003CEE12 /* InterstitialAdLoader.swift */; };
 		7FF2754E2FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275462FBF68E6003CEE12 /* UnityAdapterError.swift */; };
@@ -48,6 +49,7 @@
 		7FF275512FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275442FBF68E6003CEE12 /* RewardedAdLoader.swift */; };
 		7FF275522FBF68E6003CEE12 /* Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275482FBF68E6003CEE12 /* Util.swift */; };
 		729BCBADBA58002CB70B6CD5 /* GADMAdapterUnityConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899D419042C81F2C4AA69939 /* GADMAdapterUnityConstants.swift */; };
+		A1B2C3D4E5F60718293A4B62 /* GADMAdapterUnity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* GADMAdapterUnity.swift */; };
 		7FF275532FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275422FBF68E6003CEE12 /* BannerAdLoader.swift */; };
 		7FF275542FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275432FBF68E6003CEE12 /* InterstitialAdLoader.swift */; };
 		7FF275552FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275462FBF68E6003CEE12 /* UnityAdapterError.swift */; };
@@ -56,6 +58,7 @@
 		7FF275582FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275442FBF68E6003CEE12 /* RewardedAdLoader.swift */; };
 		7FF275592FBF68E6003CEE12 /* Util.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275482FBF68E6003CEE12 /* Util.swift */; };
 		5A770CC914FCAB80077EDC5A /* GADMAdapterUnityConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 899D419042C81F2C4AA69939 /* GADMAdapterUnityConstants.swift */; };
+		A1B2C3D4E5F60718293A4B63 /* GADMAdapterUnity.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B5C /* GADMAdapterUnity.swift */; };
 		7FF2755A2FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275422FBF68E6003CEE12 /* BannerAdLoader.swift */; };
 		7FF2755B2FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275432FBF68E6003CEE12 /* InterstitialAdLoader.swift */; };
 		7FF2755C2FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FF275462FBF68E6003CEE12 /* UnityAdapterError.swift */; };
@@ -148,6 +151,7 @@
 		7FF275472FBF68E6003CEE12 /* UnityAdsClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnityAdsClient.swift; sourceTree = "<group>"; };
 		7FF275482FBF68E6003CEE12 /* Util.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Util.swift; sourceTree = "<group>"; };
 		899D419042C81F2C4AA69939 /* GADMAdapterUnityConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GADMAdapterUnityConstants.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B5C /* GADMAdapterUnity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GADMAdapterUnity.swift; sourceTree = "<group>"; };
 		AD00C4AD2B87E8B3007C85F3 /* UnityAdapter.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = UnityAdapter.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD5000132F2ADD17003E5D77 /* libUnityAdapterSPMDependencies.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libUnityAdapterSPMDependencies.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD6E38742EA165F600818296 /* libAdapter.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libAdapter.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -241,6 +245,7 @@
 				7FF275472FBF68E6003CEE12 /* UnityAdsClient.swift */,
 				7FF275482FBF68E6003CEE12 /* Util.swift */,
 				899D419042C81F2C4AA69939 /* GADMAdapterUnityConstants.swift */,
+				A1B2C3D4E5F60718293A4B5C /* GADMAdapterUnity.swift */,
 			);
 			path = UnityAdapter;
 			sourceTree = "<group>";
@@ -540,6 +545,7 @@
 				7FF275582FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */,
 				7FF275592FBF68E6003CEE12 /* Util.swift in Sources */,
 				5A770CC914FCAB80077EDC5A /* GADMAdapterUnityConstants.swift in Sources */,
+				A1B2C3D4E5F60718293A4B63 /* GADMAdapterUnity.swift in Sources */,
 				7FF2755A2FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */,
 				7FF2755B2FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */,
 				7FF2755C2FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */,
@@ -569,6 +575,7 @@
 				7FF275512FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */,
 				7FF275522FBF68E6003CEE12 /* Util.swift in Sources */,
 				729BCBADBA58002CB70B6CD5 /* GADMAdapterUnityConstants.swift in Sources */,
+				A1B2C3D4E5F60718293A4B62 /* GADMAdapterUnity.swift in Sources */,
 				7FF275532FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */,
 				7FF275542FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */,
 				7FF275552FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */,
@@ -584,6 +591,7 @@
 				7FF2754A2FBF68E6003CEE12 /* RewardedAdLoader.swift in Sources */,
 				7FF2754B2FBF68E6003CEE12 /* Util.swift in Sources */,
 				5FDD95E0F6B58CB79694E50D /* GADMAdapterUnityConstants.swift in Sources */,
+				A1B2C3D4E5F60718293A4B61 /* GADMAdapterUnity.swift in Sources */,
 				7FF2754C2FBF68E6003CEE12 /* BannerAdLoader.swift in Sources */,
 				7FF2754D2FBF68E6003CEE12 /* InterstitialAdLoader.swift in Sources */,
 				7FF2754E2FBF68E6003CEE12 /* UnityAdapterError.swift in Sources */,

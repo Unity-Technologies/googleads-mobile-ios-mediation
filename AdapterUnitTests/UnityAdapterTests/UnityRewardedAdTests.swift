@@ -32,7 +32,7 @@ final class UnityRTBRewardedAdTests {
   @Test("RTB rewarded ad load succeeds")
   func load_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -44,7 +44,7 @@ final class UnityRTBRewardedAdTests {
   @Test("RTB rewarded load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test_ad_markup"
     adConfig.credentials = credentials
@@ -62,7 +62,7 @@ final class UnityRTBRewardedAdTests {
   @Test("RTB rewarded show configuration has watermark")
   func show_configurationHasWatermark() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -99,7 +99,7 @@ final class UnityRTBRewardedAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -112,7 +112,7 @@ final class UnityRTBRewardedAdTests {
   @Test("Presentation succeeds")
   func presentation_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -131,7 +131,7 @@ final class UnityRTBRewardedAdTests {
     client.shouldShowSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -147,7 +147,7 @@ final class UnityRTBRewardedAdTests {
   @Test("Impression count")
   func impression_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -164,7 +164,7 @@ final class UnityRTBRewardedAdTests {
   @Test("Click count")
   func click_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -182,7 +182,7 @@ final class UnityRTBRewardedAdTests {
   @Test("Reward count")
   func reward_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -212,7 +212,7 @@ final class UnityWaterfallRewardedAdTests {
   @Test("Waterfall rewarded ad load succeeds")
   func load_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -223,7 +223,7 @@ final class UnityWaterfallRewardedAdTests {
   @Test("Waterfall rewarded load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -240,7 +240,7 @@ final class UnityWaterfallRewardedAdTests {
   @Test("Waterfall rewarded show configuration has watermark")
   func show_configurationHasWatermark() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     adConfig.watermark = "test_watermark".data(using: .utf8)
@@ -260,7 +260,7 @@ final class UnityWaterfallRewardedAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -272,7 +272,7 @@ final class UnityWaterfallRewardedAdTests {
   @Test("Presentation succeeds")
   func presentation_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -290,7 +290,7 @@ final class UnityWaterfallRewardedAdTests {
     client.shouldShowSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationRewardedAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()

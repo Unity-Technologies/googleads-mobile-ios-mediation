@@ -45,7 +45,28 @@ final class BannerAdLoader: NSObject {
         ))
       return
     }
-    
+
+    let gameId: String
+    do {
+      gameId = try Util.gameId(from: adConfiguration.credentials)
+    } catch {
+      handleLoadedAd(nil, error: error)
+      return
+    }
+
+    // A waterfall load can arrive before `setUp` has run, so initialize here too. The SDK completes
+    // immediately when it is already initialized.
+    UnityAdapter.initializeSDK(gameId: gameId) { [weak self] error in
+      guard let self else { return }
+      if let error {
+        self.handleLoadedAd(nil, error: error)
+        return
+      }
+      self.loadAd(placementId: placementId)
+    }
+  }
+
+  private func loadAd(placementId: String) {    
     var configBuilder = UADSBannerLoadConfigurationBuilder(placementId: placementId, bannerSize: adConfiguration.adSize.size, delegate: self)
     if let adMarkup = adConfiguration.bidResponse {
       configBuilder = configBuilder.with(adMarkup: adMarkup)

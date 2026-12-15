@@ -32,7 +32,7 @@ final class UnityRTBBannerAdTests {
   @Test("RTB banner ad load succeeds")
   func load_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -44,7 +44,7 @@ final class UnityRTBBannerAdTests {
   @Test("RTB banner load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.bidResponse = "test_ad_markup"
     adConfig.credentials = credentials
@@ -83,7 +83,7 @@ final class UnityRTBBannerAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -96,7 +96,7 @@ final class UnityRTBBannerAdTests {
   @Test("Impression count")
   func impression_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -113,7 +113,7 @@ final class UnityRTBBannerAdTests {
   @Test("Click count")
   func click_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -143,7 +143,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Waterfall banner ad load succeeds for banner size")
   func load_succeeds_forBanner() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeBanner
     adConfig.credentials = credentials
@@ -155,7 +155,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Waterfall banner load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeBanner
     adConfig.credentials = credentials
@@ -177,7 +177,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Waterfall banner ad load succeeds for medium rectangle")
   func load_succeeds_forMREC() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeMediumRectangle
     adConfig.credentials = credentials
@@ -189,7 +189,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Waterfall banner ad load succeeds for leaderboard")
   func load_succeeds_forLeaderboard() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeLeaderboard
     adConfig.credentials = credentials
@@ -203,7 +203,7 @@ final class UnityWaterfallBannerAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -215,7 +215,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Impression count")
   func impression_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeBanner
     adConfig.credentials = credentials
@@ -232,7 +232,7 @@ final class UnityWaterfallBannerAdTests {
   @Test("Click count")
   func click_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationBannerAdConfiguration()
     adConfig.adSize = AdSizeBanner
     adConfig.credentials = credentials

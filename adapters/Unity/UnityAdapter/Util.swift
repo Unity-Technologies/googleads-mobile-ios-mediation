@@ -49,6 +49,19 @@ final class Util {
     return gameId
   }
 
+  /// Returns the game ID from a single ad request's credentials. Waterfall and RTB loads use this to
+  /// initialize the Unity Ads SDK when `setUp` has not already done so.
+  static func gameId(from credentials: MediationCredentials) throws(UnityAdapterError) -> String {
+    guard let gameId = credentials.settings[MediationConfigurationSettingKey.gameId.rawValue]
+      as? String, !gameId.isEmpty
+    else {
+      throw UnityAdapterError(
+        errorCode: .serverConfigurationMissingGameId,
+        description: "The ad configuration is missing a game ID.")
+    }
+    return gameId
+  }
+
   /// Result of checking Google's Additional Consent string for a vendor.
   enum ConsentResult: Equatable {
     /// GDPR does not apply, the string is missing/malformed, or consent was not explicitly detected.

@@ -1280,6 +1280,13 @@
 			remoteGlobalIDString = AD6E38792EA1662400818296;
 			remoteInfo = AdapterWithoutValidationScript;
 		};
+		AD6E3B382EA16D3300818296 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AD45ED3E2A78116C001B29D8 /* UnityAdapter.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = AD6E38542EA165F600818296;
+			remoteInfo = AdapterWithoutValidationScript;
+		};
 		AD6E3B3C2EA16D6600818296 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = AD677B8F2DBADFC10012621D /* VerveAdapter.xcodeproj */;
@@ -3892,6 +3899,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				AD6E3B392EA16D3300818296 /* PBXTargetDependency */,
 				AD45EDC92A784A9D001B29D8 /* PBXTargetDependency */,
 				AD30D2692E1F2B0600FCEF73 /* PBXTargetDependency */,
 			);
@@ -6300,6 +6308,11 @@
 			isa = PBXTargetDependency;
 			name = AdapterWithoutValidationScript;
 			targetProxy = AD6E3B352EA16D1D00818296 /* PBXContainerItemProxy */;
+		};
+		AD6E3B392EA16D3300818296 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = AdapterWithoutValidationScript;
+			targetProxy = AD6E3B382EA16D3300818296 /* PBXContainerItemProxy */;
 		};
 		AD6E3B3D2EA16D6600818296 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

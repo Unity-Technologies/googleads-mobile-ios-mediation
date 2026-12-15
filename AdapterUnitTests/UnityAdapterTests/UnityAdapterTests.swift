@@ -587,12 +587,223 @@ final class UnityAdapterConsentForwardingTests {
     #expect(client.userConsentValues == [false])
   }
 
+  private func setGrantedConsent() {
+    UserDefaults.standard.set(1, forKey: "IABTCF_gdprApplies")
+    UserDefaults.standard.set("2~3234~dv.5", forKey: "IABTCF_AddtlConsent")
+  }
+
+  private func loadCredentials() -> AUTKMediationCredentials {
+    let credentials = AUTKMediationCredentials()
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
+    return credentials
+  }
+
+  @Test("Signal collection re-forwards consent changed after set up")
+  func collectSignals_forwardsConsent() async {
+    setGrantedConsent()
+    let credentials = AUTKMediationCredentials()
+    credentials.format = .interstitial
+    let configurations = AUTKRTBMediationSignalsConfiguration()
+    configurations.credentials = [credentials]
+    let requestParams = AUTKRTBRequestParameters()
+    requestParams.configuration = configurations
+
+    await withCheckedContinuation { continuation in
+      UnityAdapter().collectSignals(for: requestParams) { _, _ in continuation.resume() }
+    }
+
+    #expect(client.userConsentValues == [true])
+  }
+
+  @Test("Interstitial load re-forwards consent")
+  func loadInterstitial_forwardsConsent() async {
+    setGrantedConsent()
+    let adConfig = AUTKMediationInterstitialAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = loadCredentials()
+
+    AUTKWaitAndAssertLoadInterstitialAd(UnityAdapter(), adConfig)
+
+    #expect(client.userConsentValues == [true])
+  }
+
+  @Test("Rewarded load re-forwards consent")
+  func loadRewarded_forwardsConsent() async {
+    setGrantedConsent()
+    let adConfig = AUTKMediationRewardedAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = loadCredentials()
+
+    AUTKWaitAndAssertLoadRewardedAd(UnityAdapter(), adConfig)
+
+    #expect(client.userConsentValues == [true])
+  }
+
+  @Test("Banner load re-forwards consent")
+  func loadBanner_forwardsConsent() async {
+    setGrantedConsent()
+    let adConfig = AUTKMediationBannerAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = loadCredentials()
+
+    AUTKWaitAndAssertLoadBannerAd(UnityAdapter(), adConfig)
+
+    #expect(client.userConsentValues == [true])
+  }
+
   @Test("Set up does not forward consent when it is unknown")
   func setUp_doesNotForwardUnknownConsent() async {
     UserDefaults.standard.removeObject(forKey: "IABTCF_gdprApplies")
     UserDefaults.standard.removeObject(forKey: "IABTCF_AddtlConsent")
     await runSetUp()
     #expect(client.userConsentValues.isEmpty)
+  }
+
+}
+
+
+@Suite("Unity adapter initialization on load")
+@MainActor
+final class UnityAdapterInitializationOnLoadTests {
+
+  let client: FakeUnityAdsClient
+
+  init() {
+    client = FakeUnityAdsClient()
+    UnityAdsClientFactory.debugClient = client
+  }
+
+  private func credentials(gameId: String? = "test_game_id") -> AUTKMediationCredentials {
+    let credentials = AUTKMediationCredentials()
+    var settings = ["zoneId": "test_placement"]
+    if let gameId { settings["gameId"] = gameId }
+    credentials.settings = settings
+    return credentials
+  }
+
+  private let initFailure = NSError(
+    domain: UnityAdapterError.sdkErrorDomain, code: 52000)
+
+  private let missingGameId = UnityAdapterError(
+    errorCode: .serverConfigurationMissingGameId,
+    description: "The ad configuration is missing a game ID.")
+
+  // MARK: Initializes when set up has not run
+
+  @Test("Interstitial load initializes the SDK with the request's game ID")
+  func interstitial_initializesSDK() async {
+    let adConfig = AUTKMediationInterstitialAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadInterstitialAd(UnityAdapter(), adConfig)
+
+    #expect(client.initializationConfiguration?.gameId == "test_game_id")
+  }
+
+  @Test("Rewarded load initializes the SDK with the request's game ID")
+  func rewarded_initializesSDK() async {
+    let adConfig = AUTKMediationRewardedAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadRewardedAd(UnityAdapter(), adConfig)
+
+    #expect(client.initializationConfiguration?.gameId == "test_game_id")
+  }
+
+  @Test("Banner load initializes the SDK with the request's game ID")
+  func banner_initializesSDK() async {
+    let adConfig = AUTKMediationBannerAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadBannerAd(UnityAdapter(), adConfig)
+
+    #expect(client.initializationConfiguration?.gameId == "test_game_id")
+  }
+
+  // MARK: Init failure fails the load with the SDK's own error
+
+  @Test("Interstitial load fails with the SDK error when initialization fails")
+  func interstitial_failsWhenInitFails() async {
+    client.shouldInitializeSucceed = false
+    let adConfig = AUTKMediationInterstitialAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadInterstitialAdFailure(UnityAdapter(), adConfig, initFailure)
+    #expect(client.interstitialLoadConfiguration == nil)
+  }
+
+  @Test("Rewarded load fails with the SDK error when initialization fails")
+  func rewarded_failsWhenInitFails() async {
+    client.shouldInitializeSucceed = false
+    let adConfig = AUTKMediationRewardedAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadRewardedAdFailure(UnityAdapter(), adConfig, initFailure)
+    #expect(client.rewardedLoadConfiguration == nil)
+  }
+
+  @Test("Banner load fails with the SDK error when initialization fails")
+  func banner_failsWhenInitFails() async {
+    client.shouldInitializeSucceed = false
+    let adConfig = AUTKMediationBannerAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials()
+
+    AUTKWaitAndAssertLoadBannerAdFailure(UnityAdapter(), adConfig, initFailure)
+    #expect(client.bannerLoadConfiguration == nil)
+  }
+
+  // MARK: Missing game ID
+
+  @Test("Interstitial load fails when the game ID is missing")
+  func interstitial_failsWhenGameIdMissing() async {
+    let adConfig = AUTKMediationInterstitialAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials(gameId: nil)
+
+    AUTKWaitAndAssertLoadInterstitialAdFailure(UnityAdapter(), adConfig, missingGameId)
+    #expect(client.initializationConfiguration == nil)
+  }
+
+  @Test("Rewarded load fails when the game ID is missing")
+  func rewarded_failsWhenGameIdMissing() async {
+    let adConfig = AUTKMediationRewardedAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials(gameId: nil)
+
+    AUTKWaitAndAssertLoadRewardedAdFailure(UnityAdapter(), adConfig, missingGameId)
+    #expect(client.initializationConfiguration == nil)
+  }
+
+  @Test("Banner load fails when the game ID is missing")
+  func banner_failsWhenGameIdMissing() async {
+    let adConfig = AUTKMediationBannerAdConfiguration()
+    adConfig.bidResponse = "test response"
+    adConfig.credentials = credentials(gameId: nil)
+
+    AUTKWaitAndAssertLoadBannerAdFailure(UnityAdapter(), adConfig, missingGameId)
+    #expect(client.initializationConfiguration == nil)
+  }
+
+}
+
+@Suite("Legacy waterfall adapter class")
+@MainActor
+final class GADMAdapterUnityTests {
+
+  /// Google Serving refers to `GADMAdapterUnity` for waterfall ads. It must keep resolving to the
+  /// main adapter class.
+  @Test("GADMAdapterUnity resolves to the Unity adapter")
+  func mainAdapterClass_isUnityAdapter() {
+    #expect(
+      ObjectIdentifier(GADMAdapterUnity.mainAdapterClass()) == ObjectIdentifier(UnityAdapter.self))
+    #expect(NSClassFromString("GADMAdapterUnity") == GADMAdapterUnity.self)
+    #expect(NSClassFromString("GADMediationAdapterUnity") == UnityAdapter.self)
   }
 
 }

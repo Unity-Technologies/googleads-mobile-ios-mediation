@@ -33,33 +33,41 @@ final class UnityAdapter: NSObject, RTBAdapter {
 
   @objc static func setUp(with configuration: MediationServerConfiguration,
                           completionHandler: @escaping GADMediationAdapterSetUpCompletionBlock) {
-    updatePrivacyPreferences(client: UnityAdsClientFactory.createClient())
     do {
       let gameId = try Util.gameId(from: configuration)
-      let client = UnityAdsClientFactory.createClient()
-
-      forwardAdditionalConsent(client: client)
-
-      let initConfig = UADSInitializationConfigurationBuilder(gameId: gameId)
-        .with(testMode: isTestMode)
-        .with(mediationInfo: Self.mediationInfo)
-        .with(logLevel: isTestMode ? .debug : .info)
-        .build()
-
-      Util.log("setUp: initializing UnityAds (gameId=\(gameId), testMode=\(isTestMode))")
-      client.initialize(configuration: initConfig) { error in
-        if let error {
-          Util.log("setUp: UnityAds init failed — \(error.localizedDescription)")
-          // Report the Unity Ads SDK's own error code in the SDK error domain.
-          completionHandler(error)
-        } else {
-          Util.log("setUp: UnityAds init succeeded")
-          completionHandler(nil)
-        }
-      }
+      initializeSDK(gameId: gameId, completionHandler: completionHandler)
     } catch {
       Util.log("setUp: aborted before SDK init — \(error.localizedDescription)")
       completionHandler(error)
+    }
+  }
+
+  /// Initializes the Unity Ads SDK. Called from `setUp` and from every load path, because a
+  /// waterfall load can reach the adapter without `setUp` having run. The SDK completes
+  /// immediately when it is already initialized and joins an initialization that is in progress.
+  ///
+  /// Privacy preferences are refreshed first so the SDK never initializes with stale consent.
+  static func initializeSDK(gameId: String,
+                            completionHandler: @escaping (Error?) -> Void) {
+    let client = UnityAdsClientFactory.createClient()
+    updatePrivacyPreferences(client: client)
+
+    let initConfig = UADSInitializationConfigurationBuilder(gameId: gameId)
+      .with(testMode: isTestMode)
+      .with(mediationInfo: Self.mediationInfo)
+      .with(logLevel: isTestMode ? .debug : .info)
+      .build()
+
+    Util.log("initializing UnityAds (gameId=\(gameId), testMode=\(isTestMode))")
+    client.initialize(configuration: initConfig) { error in
+      if let error {
+        Util.log("UnityAds init failed — \(error.localizedDescription)")
+        // Report the Unity Ads SDK's own error code in the SDK error domain.
+        completionHandler(error)
+      } else {
+        Util.log("UnityAds init succeeded")
+        completionHandler(nil)
+      }
     }
   }
 
@@ -146,8 +154,6 @@ final class UnityAdapter: NSObject, RTBAdapter {
     for adConfiguration: MediationBannerAdConfiguration,
     completionHandler: @escaping GADMediationBannerLoadCompletionHandler
   ) {
-    Self.updatePrivacyPreferences(client: UnityAdsClientFactory.createClient())
-
     bannerAdLoader = BannerAdLoader(
       adConfiguration: adConfiguration, loadCompletionHandler: completionHandler)
     bannerAdLoader?.loadAd()
@@ -158,8 +164,6 @@ final class UnityAdapter: NSObject, RTBAdapter {
     for adConfiguration: MediationInterstitialAdConfiguration,
     completionHandler: @escaping GADMediationInterstitialLoadCompletionHandler
   ) {
-    Self.updatePrivacyPreferences(client: UnityAdsClientFactory.createClient())
-
     interstitialAdLoader = InterstitialAdLoader(
       adConfiguration: adConfiguration, loadCompletionHandler: completionHandler)
     interstitialAdLoader?.loadAd()
@@ -170,8 +174,6 @@ final class UnityAdapter: NSObject, RTBAdapter {
     for adConfiguration: MediationRewardedAdConfiguration,
     completionHandler: @escaping GADMediationRewardedLoadCompletionHandler
   ) {
-    Self.updatePrivacyPreferences(client: UnityAdsClientFactory.createClient())
-
     rewardedAdLoader = RewardedAdLoader(
       adConfiguration: adConfiguration, loadCompletionHandler: completionHandler)
     rewardedAdLoader?.loadAd()
@@ -192,7 +194,12 @@ final class UnityAdapter: NSObject, RTBAdapter {
   ///
   /// Any child signal turns non-behavioral on. Otherwise an explicit non-child signal (including a
   /// teen treatment) turns it off. If nothing is specified the setting is left untouched.
+  ///
+  /// Also re-forwards Additional Consent. This runs in `setUp`, `collectSignals` and every load, so
+  /// consent changes made mid-session are picked up before each token fetch and waterfall load.
   private static func updatePrivacyPreferences(client: UnityAdsClient) {
+    forwardAdditionalConsent(client: client)
+
     let requestConfiguration = MobileAds.shared.requestConfiguration
     let tagForChildDirectedTreatment = requestConfiguration.tagForChildDirectedTreatment
     let tagForUnderAgeOfConsent = requestConfiguration.tagForUnderAgeOfConsent

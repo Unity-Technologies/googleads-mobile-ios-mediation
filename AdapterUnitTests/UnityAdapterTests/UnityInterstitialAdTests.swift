@@ -32,7 +32,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("RTB interstitial ad load succeeds")
   func loadInterstitial_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -44,7 +44,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("RTB interstitial load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test_ad_markup"
     adConfig.credentials = credentials
@@ -62,7 +62,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("RTB interstitial show configuration has watermark")
   func show_configurationHasWatermark() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -99,7 +99,7 @@ final class UnityRTBInterstitialAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -112,7 +112,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("Presentation succeeds")
   func presentation_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -131,7 +131,7 @@ final class UnityRTBInterstitialAdTests {
     client.shouldShowSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -147,7 +147,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("Impression count")
   func impression_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -164,7 +164,7 @@ final class UnityRTBInterstitialAdTests {
   @Test("Click count")
   func click_count() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.bidResponse = "test response"
     adConfig.credentials = credentials
@@ -195,7 +195,7 @@ final class UnityWaterfallInterstitialAdTests {
   @Test("Waterfall interstitial ad load succeeds")
   func loadInterstitial_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -206,7 +206,7 @@ final class UnityWaterfallInterstitialAdTests {
   @Test("Waterfall interstitial load configuration has expected fields")
   func load_configurationFields() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -223,7 +223,7 @@ final class UnityWaterfallInterstitialAdTests {
   @Test("Waterfall interstitial show configuration has watermark")
   func show_configurationHasWatermark() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     adConfig.watermark = "test_watermark".data(using: .utf8)
@@ -243,7 +243,7 @@ final class UnityWaterfallInterstitialAdTests {
     client.shouldLoadSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -255,7 +255,7 @@ final class UnityWaterfallInterstitialAdTests {
   @Test("Presentation succeeds")
   func presentation_succeeds() async {
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()
@@ -273,7 +273,7 @@ final class UnityWaterfallInterstitialAdTests {
     client.shouldShowSucceed = false
 
     let credentials = AUTKMediationCredentials()
-    credentials.settings = ["zoneId": "test_placement"]
+    credentials.settings = ["gameId": "test_game_id", "zoneId": "test_placement"]
     let adConfig = AUTKMediationInterstitialAdConfiguration()
     adConfig.credentials = credentials
     let adapter = UnityAdapter()

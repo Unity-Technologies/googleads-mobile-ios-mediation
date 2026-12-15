@@ -47,6 +47,27 @@ final class InterstitialAdLoader: NSObject {
       return
     }
 
+    let gameId: String
+    do {
+      gameId = try Util.gameId(from: adConfiguration.credentials)
+    } catch {
+      handleLoadedAd(nil, error: error)
+      return
+    }
+
+    // A waterfall load can arrive before `setUp` has run, so initialize here too. The SDK completes
+    // immediately when it is already initialized.
+    UnityAdapter.initializeSDK(gameId: gameId) { [weak self] error in
+      guard let self else { return }
+      if let error {
+        self.handleLoadedAd(nil, error: error)
+        return
+      }
+      self.loadAd(placementId: placementId)
+    }
+  }
+
+  private func loadAd(placementId: String) {
     var configBuilder = UADSLoadConfigurationBuilder(placementId: placementId)
     if let adMarkup = adConfiguration.bidResponse{
       configBuilder = configBuilder.with(adMarkup: adMarkup)
@@ -102,7 +123,6 @@ extension InterstitialAdLoader: UADSInterstitialShowDelegate {
     }
     
     func showDidComplete(_ ad: UADSInterstitialAd, with finishState: UADSShowFinishState) {
-        eventDelegate?.willDismissFullScreenView()
         eventDelegate?.didDismissFullScreenView()
     }
     
